@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cucian Sebelah: laundry kiloan antar jemput</title>
+<meta name="description" content="Laundry kiloan antar jemput. Hitung biaya, lalu pesan lewat WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --tinta: #14284b; --langit: #bfe1f3; --biru: #1b4fc4; --putih: #fff; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 400 1.0625rem/1.6 Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--putih); }
+.isi { width: min(1080px, 100% - 40px); margin-inline: auto; }
+h1, h2 { line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); }
+h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 28px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+.contoh { background: var(--tinta); color: var(--putih); text-align: center; padding: 8px 20px; font-size: .9rem; }
+.atas { background: var(--langit); }
+nav { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; }
+nav strong { font-size: 1.2rem; }
+nav div { display: flex; gap: 24px; }
+nav a { padding: 10px 0; }
+
+.pembuka { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: end; padding-top: 40px; }
+.teks { padding-bottom: 64px; }
+.teks p { font-size: 1.2rem; margin: 20px 0 28px; max-width: 34ch; }
+.tombol { display: inline-block; background: var(--biru); color: var(--putih); font-weight: 600; text-decoration: none; padding: 14px 24px; border-radius: 10px; }
+.tombol:hover { background: var(--tinta); }
+
+.tumpukan { display: flex; flex-direction: column-reverse; align-items: center; height: 432px; }
+.kain { height: 36px; border-radius: 8px 18px 18px 8px; box-shadow: inset 0 -17px 0 #0000001a; transition: transform .35s, opacity .25s; flex: none; }
+.kain.kosong { transform: translateY(-40px); opacity: 0; }
+
+section { padding: 80px 0; }
+.hitung { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+label { font-weight: 600; display: block; margin-bottom: 8px; }
+select { width: 100%; font: inherit; color: inherit; background: var(--putih); padding: 12px; border: 2px solid var(--tinta); border-radius: 10px; margin-bottom: 24px; }
+input[type=range] { width: 100%; height: 32px; accent-color: var(--biru); }
+.total { font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hitung .tombol { margin-top: 20px; }
+
+.cara { background: #f7d35c; }
+ol { padding-left: 1.3em; display: grid; gap: 18px; font-size: 1.2rem; max-width: 46ch; }
+li::marker { font-weight: 800; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 16px 12px 16px 0; border-bottom: 1px solid #14284b33; }
+td:last-child, th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
+.catatan { margin-top: 16px; }
+
+.info { background: var(--langit); }
+.dua { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
+details { border-bottom: 1px solid #14284b55; padding: 14px 0; }
+summary { font-weight: 600; cursor: pointer; padding: 4px 0; }
+details p { padding-top: 8px; }
+footer { background: var(--tinta); color: var(--putih); padding: 32px 0; }
+
+@media (max-width: 760px) {
+  .pembuka, .hitung, .dua { grid-template-columns: 1fr; gap: 32px; }
+  .teks { padding-bottom: 0; }
+  .tumpukan { height: 264px; }
+  .kain { height: 22px; box-shadow: inset 0 -10px 0 #0000001a; }
+  section { padding: 56px 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<p class="contoh">Contoh desain. Usaha, harga, dan alamat di halaman ini fiktif.</p>
+
+<header class="atas">
+  <div class="isi">
+    <nav>
+      <strong>Cucian Sebelah</strong>
+      <div><a href="#harga">Harga</a><a href="#lokasi">Lokasi</a></div>
+    </nav>
+    <div class="pembuka">
+      <div class="teks">
+        <h1>Cucian numpuk? Kami jemput.</h1>
+        <p>Laundry kiloan untuk anak kost. Dicuci, disetrika, lalu diantar lagi ke depan kamar.</p>
+        <a class="tombol" href="#hitung">Hitung biayanya</a>
+      </div>
+      <div class="tumpukan" id="tumpukan" aria-hidden="true"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="hitung">
+    <div class="isi hitung">
+      <div>
+        <h2>Berapa kilo cucianmu?</h2>
+        <label for="layanan">Layanan</label>
+        <select id="layanan"></select>
+        <label for="berat">Berat: <output id="kg"></output> kg</label>
+        <input type="range" id="berat" min="3" max="12" value="8">
+      </div>
+      <div aria-live="polite">
+        <p>Perkiraan biaya</p>
+        <p class="total" id="total"></p>
+        <p id="selesai"></p>
+        <a class="tombol" id="pesan" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cara">
+    <div class="isi">
+      <h2>Cara pesannya</h2>
+      <ol>
+        <li>Kirim pesan WhatsApp berisi alamat dan jam jemput.</li>
+        <li>Kami timbang cucian di depanmu, jadi biayanya jelas dari awal.</li>
+        <li>Cucian diantar setelah selesai. Bayar tunai atau QRIS.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="harga">
+    <div class="isi">
+      <h2>Harga per kilo</h2>
+      <table>
+        <thead><tr><th>Layanan</th><th>Selesai</th><th>Harga</th></tr></thead>
+        <tbody id="daftar"></tbody>
+      </table>
+      <p class="catatan">Minimal 3 kg. Gratis antar jemput sampai 2 km.</p>
+    </div>
+  </section>
+
+  <section class="info" id="lokasi">
+    <div class="isi dua">
+      <div>
+        <h2>Lokasi dan jam buka</h2>
+        <p>Jl. Contoh No. 12, Bandung</p>
+        <p>Senin sampai Sabtu, 07.00–20.00</p>
+        <p>Minggu, 08.00–15.00</p>
+      </div>
+      <div>
+        <h2>Sering ditanyakan</h2>
+        <details><summary>Apakah cucian dicampur dengan milik orang lain?</summary><p>Tidak. Satu mesin hanya untuk satu pelanggan.</p></details>
+        <details><summary>Bagaimana kalau ada baju yang hilang?</summary><p>Hubungi kami paling lambat 2 hari setelah diantar. Kami cari dulu, dan kami ganti kalau tidak ketemu.</p></details>
+        <details><summary>Bisa cuci sepatu atau selimut?</summary><p>Bisa. Tanyakan harganya lewat WhatsApp karena dihitung per barang.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="isi">Cucian Sebelah, contoh website oleh Reynard Dillon</div></footer>
+
+<script>
+// GANTI DI SINI untuk tiap klien
+const NOMOR_WA = '';  // contoh: '6281234567890'. Kosong = WhatsApp minta pilih kontak
+const LAYANAN = [
+  { nama: 'Cuci setrika', harga: 7000, selesai: '2 hari' },
+  { nama: 'Cuci lipat', harga: 5000, selesai: '2 hari' },
+  { nama: 'Kilat, cuci setrika', harga: 12000, selesai: '1 hari' },
+];
+
+const el = id => document.getElementById(id);
+const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+
+LAYANAN.forEach((l, i) => {
+  el('layanan').add(new Option(l.nama, i));
+  const baris = el('daftar').insertRow();
+  [l.nama, l.selesai, rupiah(l.harga)].forEach(t => baris.insertCell().textContent = t);
+});
+
+const warna = ['#1b4fc4', '#fff', '#e8553d', '#f7d35c', '#2f8f6b', '#f4b6c2'];
+for (let i = 0; i < 12; i++) {
+  const kain = document.createElement('div');
+  kain.className = 'kain';
+  kain.style.background = warna[i % warna.length];
+  kain.style.width = 78 - (i * 7) % 16 + '%';
+  el('tumpukan').append(kain);
+}
+
+function perbarui() {
+  const l = LAYANAN[el('layanan').value], kg = Number(el('berat').value), total = rupiah(l.harga * kg);
+  el('kg').textContent = kg;
+  el('total').textContent = total;
+  el('selesai').textContent = 'Selesai dalam ' + l.selesai + '. Biaya akhir ikut hasil timbangan.';
+  el('pesan').href = 'https://wa.me/' + NOMOR_WA + '?text=' + encodeURIComponent(
+    `Halo, saya mau laundry ${l.nama}, sekitar ${kg} kg (perkiraan ${total}). Alamat jemput: `);
+  [...el('tumpukan').children].forEach((k, i) => k.classList.toggle('kosong', i >= kg));
+}
+el('layanan').onchange = el('berat').oninput = perbarui;
+perbarui();
+</script>
+</body>
+</html>
